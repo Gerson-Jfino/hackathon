@@ -1,58 +1,83 @@
 <template>
-  <div class="hello">
-    <h1>{{ msg }}</h1>
-    <p>
-      For a guide and recipes on how to configure / customize this project,<br>
-      check out the
-      <a href="https://cli.vuejs.org" target="_blank" rel="noopener">vue-cli documentation</a>.
-    </p>
-    <h3>Installed CLI Plugins</h3>
-    <ul>
-      <li><a href="https://github.com/vuejs/vue-cli/tree/dev/packages/%40vue/cli-plugin-babel" target="_blank" rel="noopener">babel</a></li>
-      <li><a href="https://github.com/vuejs/vue-cli/tree/dev/packages/%40vue/cli-plugin-eslint" target="_blank" rel="noopener">eslint</a></li>
-    </ul>
-    <h3>Essential Links</h3>
-    <ul>
-      <li><a href="https://vuejs.org" target="_blank" rel="noopener">Core Docs</a></li>
-      <li><a href="https://forum.vuejs.org" target="_blank" rel="noopener">Forum</a></li>
-      <li><a href="https://chat.vuejs.org" target="_blank" rel="noopener">Community Chat</a></li>
-      <li><a href="https://twitter.com/vuejs" target="_blank" rel="noopener">Twitter</a></li>
-      <li><a href="https://news.vuejs.org" target="_blank" rel="noopener">News</a></li>
-    </ul>
-    <h3>Ecosystem</h3>
-    <ul>
-      <li><a href="https://router.vuejs.org" target="_blank" rel="noopener">vue-router</a></li>
-      <li><a href="https://vuex.vuejs.org" target="_blank" rel="noopener">vuex</a></li>
-      <li><a href="https://github.com/vuejs/vue-devtools#vue-devtools" target="_blank" rel="noopener">vue-devtools</a></li>
-      <li><a href="https://vue-loader.vuejs.org" target="_blank" rel="noopener">vue-loader</a></li>
-      <li><a href="https://github.com/vuejs/awesome-vue" target="_blank" rel="noopener">awesome-vue</a></li>
-    </ul>
+  <div class="q-pa-md">
+    <!-- Loading -->
+    <div v-if="loading" class="flex flex-center q-pa-xl">
+      <q-spinner color="primary" size="3em" />
+    </div>
+
+    <!-- Job Details -->
+    <q-card v-else-if="job" class="q-ma-md" style="max-width: 800px; margin: 0 auto;">
+      <q-card-section>
+        <div class="text-h4 q-mb-sm">{{ job.title }}</div>
+        <q-chip color="primary" text-color="white">
+          ID: {{ job.id }}
+        </q-chip>
+      </q-card-section>
+
+      <q-separator />
+
+      <q-card-section>
+        <div class="text-h6 q-mb-md">Descrição</div>
+        <div class="text-body1" style="white-space: pre-line; line-height: 1.6;">
+          {{ job.description }}
+        </div>
+      </q-card-section>
+
+      <q-separator />
+
+      <q-card-actions align="center" class="q-pa-md">
+        <q-btn 
+          color="primary" 
+          label="Candidatar-se" 
+          icon="send"
+          size="lg"
+          unelevated
+          class="full-width"
+          :to="`/candidate/${job.id}`"
+        />
+      </q-card-actions>
+    </q-card>
+
+    <!-- Error -->
+    <q-card v-else class="q-ma-md">
+      <q-card-section class="text-center">
+        <q-icon name="error" size="3em" color="negative" />
+        <div class="text-h6 q-mt-md">Erro ao carregar vaga</div>
+      </q-card-section>
+    </q-card>
   </div>
 </template>
 
 <script>
 export default {
-  name: 'HelloWorld',
-  props: {
-    msg: String
-  }
-}
-</script>
+  name: 'JobDetails',
+  
+  data() {
+    return {
+      job: null,
+      loading: true
+    };
+  },
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped>
-h3 {
-  margin: 40px 0 0;
-}
-ul {
-  list-style-type: none;
-  padding: 0;
-}
-li {
-  display: inline-block;
-  margin: 0 10px;
-}
-a {
-  color: #42b983;
-}
-</style>
+  mounted() {
+    this.fetchJob();
+  },
+
+  methods: {
+    async fetchJob() {
+      this.loading = true;
+      
+      try {
+        // Substitua pela URL da sua API
+        const response = await fetch('http://localhost:3000/jobs/123');
+        const data = await response.json();
+        this.job = data;
+      } catch (error) {
+        console.error('Erro ao buscar vaga:', error);
+      } finally {
+        this.loading = false;
+      }
+    }
+  }
+};
+</script>
